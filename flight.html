@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Flights</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h2 class="text-center mb-4">Browse Available Flights</h2>
+
+    <!-- Displaying the user-selected source and destination -->
+    <div class="mb-4 text-center">
+      <p><strong>From:</strong> <span id="fromDestination"></span></p>
+      <p><strong>To:</strong> <span id="toDestination"></span></p>
+    </div>
+
+    <!-- Flights List -->
+    <div class="row" id="flightList"></div>
+  </div>
+
+  <script>
+    // Fetch flight data from api.php
+    fetch("http://localhost/airline-reservation/api.php")
+      .then(response => response.json())
+      .then(flights => {
+        // Get the search details from localStorage
+        const searchDetails = JSON.parse(localStorage.getItem("searchDetails"));
+        const fromDestination = searchDetails?.from || "";
+        const toDestination = searchDetails?.to || "";
+  
+        // Display destinations
+        document.getElementById("fromDestination").textContent = fromDestination;
+        document.getElementById("toDestination").textContent = toDestination;
+  
+        // Filter flights
+        const filteredFlights = flights.filter(flight =>
+          flight.from.toLowerCase() === fromDestination.toLowerCase() &&
+          flight.to.toLowerCase() === toDestination.toLowerCase()
+        );
+  
+        displayFlights(filteredFlights);
+      })
+      .catch(error => {
+        console.error("Error fetching flights:", error);
+        document.getElementById("flightList").innerHTML = "<p>Failed to load flights. Please try again later.</p>";
+      });
+  
+    // Function to display flight cards
+    function displayFlights(flights) {
+      const container = document.getElementById("flightList");
+      container.innerHTML = "";
+  
+      if (flights.length === 0) {
+        container.innerHTML = "<p>No flights available for this route.</p>";
+        return;
+      }
+  
+      flights.forEach(flight => {
+        const col = document.createElement("div");
+        col.className = "col-md-4 mb-4";
+        col.innerHTML = `
+          <div class="card h-100 shadow-sm">
+            <img src="${flight.image}" class="card-img-top" alt="${flight.airline}">
+            <div class="card-body">
+              <h5 class="card-title">${flight.airline}</h5>
+              <p class="card-text">
+                From: ${flight.from}<br>
+                To: ${flight.to}<br>
+                Departure: ${flight.time}
+              </p>
+              <button class="btn btn-success book-btn" data-flight='${JSON.stringify(flight)}'>Book Now</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(col);
+      });
+    }
+  
+    // Handle Book Now click
+    document.addEventListener("click", function (e) {
+      if (e.target.classList.contains("book-btn")) {
+        const flightData = e.target.getAttribute("data-flight");
+        localStorage.setItem("selectedFlight", flightData);
+        window.location.href = "booking.html";
+      }
+    });
+  </script>
+  
+</body>
+</html>

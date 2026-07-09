@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airline Reservation - Home</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1 class="text-center mb-3">Welcome to SkyEase Airlines</h1>
+    <p class="text-center mb-5">Book your next adventure with us — fast, safe, and smooth!</p>
+
+    <div class="text-center mb-4">
+      <a href="flight.html" class="btn btn-primary btn-lg">Start Booking</a>
+    </div>
+
+    <h3 class="mb-4 text-center">Find Flights</h3>
+    <form id="searchForm">
+      <div class="mb-3">
+        <label for="fromDestination" class="form-label">From</label>
+        <select class="form-select" id="fromDestination" required>
+          <option value="">Select Source Location</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Bangalore">Bangalore</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Hyderabad">Hyderabad</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="toDestination" class="form-label">To</label>
+        <select class="form-select" id="toDestination" required>
+          <option value="">Select Destination Location</option>
+        </select>
+      </div>
+      <div class="text-center">
+        <button type="submit" class="btn btn-primary btn-lg">Search Flights</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Define the available flight routes for each source location
+    const flightRoutes = {
+      "Mumbai": ["Delhi", "Goa", "Kolkata"],
+      "Bangalore": ["Delhi", "Pune", "Goa"],
+      "Chennai": ["Delhi", "Goa", "Kolkata"],
+      "Hyderabad": ["Pune", "Kolkata"]
+    };
+
+    const fromDestination = document.getElementById("fromDestination");
+    const toDestination = document.getElementById("toDestination");
+
+    // Function to update the 'To' dropdown based on the selected 'From' location
+    function updateToDestinationOptions() {
+      const selectedFrom = fromDestination.value;
+      
+      // Clear current 'To' options
+      toDestination.innerHTML = "<option value=''>Select Destination Location</option>";
+      
+      // If a valid 'From' location is selected, populate 'To' destinations
+      if (selectedFrom) {
+        const availableDestinations = flightRoutes[selectedFrom] || [];
+        availableDestinations.forEach(function (destination) {
+          const option = document.createElement("option");
+          option.value = destination;
+          option.textContent = destination;
+          toDestination.appendChild(option);
+        });
+      }
+    }
+
+    // Event listener to update 'To' dropdown when 'From' location changes
+    fromDestination.addEventListener("change", updateToDestinationOptions);
+
+    // Form submission handling
+    document.getElementById("searchForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const fromDestinationValue = fromDestination.value.trim();
+      const toDestinationValue = toDestination.value.trim();
+
+      if (fromDestinationValue && toDestinationValue) {
+        // Store the source and destination in localStorage
+        const searchDetails = { from: fromDestinationValue, to: toDestinationValue };
+        localStorage.setItem("searchDetails", JSON.stringify(searchDetails));
+
+        // Redirect to flight.html
+        window.location.href = "flight.html";
+      } else {
+        alert("Please select both source and destination locations.");
+      }
+    });
+  </script>
+</body>
+</html>

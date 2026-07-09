@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking - SkyEase Airlines</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container mt-5">
+        <h2 class="mb-4 text-center">Confirm Your Flight</h2>
+        <div class="card mb-4" id="flightInfo">
+            <img id="flightImage" class="card-img-top" alt="Flight Image">
+            <div class="card-body">
+                <h5 class="card-title" id="airlineName"></h5>
+                <p class="card-text" id="flightDetails"></p>
+            </div>
+        </div>
+
+        <h4>Enter Your Details</h4>
+        <form id="bookingForm">
+            <input type="hidden" id="id" name="id">
+            <div class="mb-3">
+                <label for="fullName" class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="fullName" name="name" required>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+            <div class="mb-3">
+                <label for="contact" class="form-label">Contact Number</label>
+                <input type="text" class="form-control" id="contact" name="contact" required>
+            </div>
+            <div class="mb-3">
+                <label for="seat" class="form-label">Seat Number</label>
+                <input type="text" class="form-control" id="seat" name="seat_number" required>
+            </div>
+            <div class="mb-3">
+                <label for="passengers" class="form-label">Number of Passengers</label>
+                <input type="number" class="form-control" id="passengers" name="passengers" required min="1" max="10">
+            </div>
+            <button type="submit" class="btn btn-success">Confirm Booking</button>
+        </form>
+
+        <footer class="mt-5 text-center text-muted">
+            <hr>
+            &copy; 2025 SkyEase Airlines. All rights reserved.
+        </footer>
+    </div>
+
+    <script>
+        const flight = JSON.parse(localStorage.getItem("selectedFlight"));
+        if (flight) {
+            document.getElementById("airlineName").textContent = flight.airline;
+            document.getElementById("flightDetails").innerHTML = `From: ${flight.from} <br> To: ${flight.to} <br> Departure: ${flight.time}`;
+            document.getElementById("flightImage").src = flight.image;
+            document.getElementById("id").value = flight.id;
+        }
+
+        document.getElementById("bookingForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const formData = new URLSearchParams(new FormData(this));
+
+            fetch('submit.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                alert("Booking Confirmed!\nCheck your email for confirmation.");
+                window.location.href = "confirmation.html";
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            });
+        });
+    </script>
+</body>
+
+</html>
